@@ -1,0 +1,38 @@
+{% extends 'components/base.html' %}
+{% block title %}決済完了{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/checkout.css') }}">
+{% endblock %}
+{% block content %}
+<section class="checkout-complete-page">
+    <div class="checkout-complete-card" id="checkoutCompleteCard">
+        <h2 class="checkout-complete-title checkout-reveal" style="--reveal-delay: 0.05s;">決済完了！ありがとうございます！</h2>
+        <p class="checkout-complete-text checkout-reveal" style="--reveal-delay: 0.2s;">ご注文が正常に処理されました。</p>
+        <p class="checkout-complete-total checkout-reveal" style="--reveal-delay: 0.35s;">お支払い合計: ¥ {{ "{:,.0f}".format(total_price) }}</p>
+        <p class="checkout-complete-text checkout-reveal" style="--reveal-delay: 0.5s;">ご購入いただいた楽曲は、ライブラリに追加されました。</p>
+        <a class="checkout-complete-link checkout-reveal" style="--reveal-delay: 0.65s;" href="{{ url_for('home.home') }}">商品一覧に戻る</a>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const card = document.getElementById('checkoutCompleteCard');
+    if (!card) return;
+
+    const startReveal = () => {
+        card.classList.remove('is-animated');
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                card.classList.add('is-animated');
+            });
+        });
+    };
+
+    startReveal();
+    window.addEventListener('pageshow', startReveal);
+});
+</script>
+{% endblock %}

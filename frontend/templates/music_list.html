@@ -1,0 +1,100 @@
+{% extends 'components/base.html' %}
+
+{# title #}
+{% block title %}Music_list{% endblock %}
+{# headに追加要素あれば #} {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/music_list_design.css') }}" />
+{% endblock %} {# 中身 #} {% block content %}
+
+<div class="music-list-container">
+  <div class="music-list-header">
+    <h2 class="music-list-title">楽曲一覧</h2>
+  </div>
+
+  <div class="music-grid">
+    {% for track in tracks %}
+
+    <div class="music-card">
+      <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}">
+      <div class="album-artwork-placeholder">
+        {% if track.thumbnail_path %}
+        <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit" loading="lazy">
+        {% else %}
+        <i class="fa-solid fa-music"></i>
+        {% endif %}
+      </div>
+      </a>
+      <div class="card-overlay">
+        <div class="card-info">
+          <div class="song-title">{{ track.title }}</div>
+          <div class="artist-name">{{ track.creator_name or 'Unknown' }}</div>
+        </div>
+        <div class="card-purchase">
+          {% if track.is_liked %}
+          <i id="like-btn" class="fa-solid fa-heart product-detail-icon i-wrapper-hover detail-i-hover active like-btn"
+            style="color: #ff0088;" data-track-id="{{ track.track_id }}"></i>
+          {% else %}
+          <i id="like-btn" class="fa-regular fa-heart product-detail-icon i-wrapper-hover detail-i-hover like-btn"
+            data-track-id="{{ track.track_id }}" style="color: white;"></i>
+          {% endif %}
+
+          <span class="price">¥ {{ "{:,.0f}".format(track.price) }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% endfor %}
+  </div>
+</div>
+
+<!-- keep page JS intact; no extra behavior added so existing features remain -->
+
+<script>
+  document.addEventListener("DOMContentLoaded", (a) => {
+    // いいね機能 (即時反映)
+    const likeBtns = document.querySelectorAll(".like-btn");
+    likeBtns.forEach((likeBtn) => {
+      likeBtn.addEventListener("click", async () => {
+        // UI即時更新
+        const isLiked = likeBtn.classList.contains("fa-solid");
+
+        // アニメーション
+        likeBtn.classList.remove("pop-anim");
+        void likeBtn.offsetWidth; // trigger reflow
+        likeBtn.classList.add("pop-anim");
+
+        if (isLiked) {
+          likeBtn.classList.remove("fa-solid", "active");
+          likeBtn.classList.add("fa-regular");
+          likeBtn.style.color = "";
+        } else {
+          likeBtn.classList.remove("fa-regular");
+          likeBtn.classList.add("fa-solid", "active");
+          likeBtn.style.color = "#ff0088";
+        }
+
+        // サーバー通信
+        try {
+          const trackId = likeBtn.dataset.trackId;
+          const res = await fetch(`/like/${trackId}`, { method: "POST" });
+          if (res.status === 401) {
+            alert('ログインが必要です');
+            // 元に戻す
+            location.href = "{{ url_for('auth.login') }}";
+            return;
+          }
+          const data = await res.json();
+          if (!data.success) {
+            // 失敗したら戻す処理などを入れるが、今回は簡略化
+            console.error(data.message);
+          }
+        } catch (e) {
+          console.error(e);
+        }
+      });
+    });
+  });
+</script>
+
+{% endblock %}

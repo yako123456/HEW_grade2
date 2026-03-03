@@ -1,0 +1,464 @@
+/* 音楽・素材切り替えボタン */
+.toggle-button-wrapper {
+    width: fit-content;
+    display: flex;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 5px;
+    border-radius: 20px;
+    margin: 10px auto 30px;
+}
+
+.toggle-button-wrapper p {
+    padding: 3px 40px;
+    font-size: 12px;
+}
+
+.select-button {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    color: white;
+}
+
+/* おすすめ */
+.top-list-wrapper,
+.music-list-wrapper {
+    width: 80%;
+    max-width: 1000px;
+    margin: 100px auto 10px;
+}
+
+.music-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1em;
+}
+
+.music-list-content {
+    display: flex;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 12px;
+    border-radius: 20px;
+    width: fit-content;
+}
+
+.music-list-content:hover {
+    box-shadow: 1px 1px 15px 1px rgba(0, 0, 0, 0.7);
+    transition: 0.15s;
+}
+
+.music-list-thumbnail {
+    width: 50px;
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(-45deg, #67D944, #CFCD85);
+    border-radius: 30%;
+    overflow: hidden;
+    text-align: center;
+    width: 50px;
+    border: none;
+    container-type: inline-size;
+}
+
+.music-list-thumbnail i {
+    line-height: 50px;
+    font-size: 20cqw;
+    color: white;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 30%;
+    border: none;
+}
+
+.music-list-character-wrapper {
+    flex-grow: 1;
+    height: 50px;
+    color: white;
+    margin-left: 10px;
+    width: 150px;
+}
+
+.music-list-character-small,
+.music-list-character {
+    display: flex;
+    width: 100%;
+    align-items: center;
+}
+
+.music-list-character-small p {
+    line-height: 20px;
+    font-size: small;
+}
+
+.music {
+    width: 80%;
+    line-height: 30px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: bold;
+}
+
+.link-icon {
+    margin-left: auto;
+    color: white;
+    font-size: small;
+}
+
+.name {
+    margin-right: auto;
+    width: 60%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.price {
+    margin-left: auto;
+}
+
+.music-list-recommendation-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.music-list-recommendation-wrapper h2 {
+    /* font-weight: normal; */
+    color: white;
+    font-size: 30px;
+}
+
+.music-list-recommendation-viewmore {
+    display: flex;
+    align-items: center;
+    color: white;
+}
+
+/* ふきだし */
+.music-list-character {
+    position: relative;
+}
+
+.fukidashi {
+    display: none;
+    opacity: 0;
+    position: absolute;
+    top: -30px;
+    right: 0;
+    background-color: #333;
+    color: white;
+    padding: 5px 8px;
+    border-radius: 4px;
+    white-space: nowrap;
+    font-size: 12px;
+    z-index: 10;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.music-list-character .link-icon:hover+.fukidashi {
+    display: block;
+    opacity: 1;
+}
+
+.user-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-start;
+    justify-content: flex-start;
+    /* 左詰め */
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.user-list-content {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 12px 10px;
+    border-radius: 20px;
+    text-align: center;
+    color: white;
+    width: calc((100% - 105px) / 8);
+    min-width: 100px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.user-list-content:hover {
+    box-shadow: 1px 1px 15px 1px rgba(0, 0, 0, 0.7);
+    transition: 0.15s;
+}
+
+.user-icon-wrapper {
+    container-type: inline-size;
+}
+
+.user-icon-wrapper i {
+    font-size: 70cqw;
+}
+
+.user-icon-wrapper p {
+    font-size: 20cqw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-follow-wrapper {
+    border: none;
+    border-radius: 20px;
+    margin-top: 10px;
+    container-type: inline-size;
+    background-color: #007bff;
+    color: white;
+    padding: 5px 0;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.user-follow-wrapper:hover {
+    transform: scale(1.1);
+    filter: brightness(1.1);
+    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+}
+
+.user-follow-wrapper:active {
+    transform: scale(0.95);
+}
+
+.user-follow-wrapper.is-active {
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+}
+
+.user-follow-wrapper.is-active:hover {
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+}
+
+.user-follow-wrapper p {
+    font-size: 14px;
+    line-height: normal;
+    margin: 0;
+}
+
+/* Pop Animation */
+@keyframes pop {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.pop-anim {
+    animation: pop 0.3s ease;
+}
+
+.icon-hover-background {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* 音楽再生時 */
+.hidden-play-content-wrapper {
+    width: calc(100% / 2);
+    background-color: #272727;
+    box-shadow: 1px 1px 15px 1px rgba(0, 0, 0, 0.7);
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border-radius: 20px;
+    color: white;
+}
+
+.play-width {
+    width: calc(100% / 3);
+}
+
+.play-content-left {
+    text-align: left;
+    display: flex;
+}
+
+.play-thumbnail {
+    width: 50px;
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(-45deg, #67D944, #CFCD85);
+    border-radius: 30%;
+    overflow: hidden;
+    text-align: center;
+    border: none;
+    container-type: inline-size;
+}
+
+.play-thumbnail i {
+    line-height: 50px;
+    font-size: 20cqw;
+    color: white;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 30%;
+    border: none;
+}
+
+.play-character {
+    margin-left: 10px;
+}
+
+.play-music {
+    line-height: 30px;
+    font-size: 20px;
+}
+
+.play-name {
+    line-height: 20px;
+}
+
+.play-content-center {
+    text-align: center;
+    align-items: center;
+    height: 50px;
+}
+
+.play-content-center i {
+    vertical-align: middle;
+}
+
+.step-icon {
+    font-size: 25px;
+    line-height: 50px;
+}
+
+.pause-icon {
+    font-size: 35px;
+    line-height: 50px;
+}
+
+.play-content-center i {
+    margin: 0 20px;
+}
+
+.play-content-right {
+    text-align: right;
+    font-size: 20px;
+    height: 50px;
+    align-items: center;
+    line-height: 50px;
+}
+
+.play-content-right i {
+    margin: 0 5px;
+}
+
+.play-hidden {
+    display: none;
+}
+
+/* Swiper Slide Customization */
+.music-slide {
+    position: relative;
+    background: linear-gradient(-45deg, #67D944, #CFCD85);
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    /* Square slides */
+    display: flex;
+    /* Centering content */
+    align-items: center;
+    justify-content: center;
+}
+
+/* Normal State: Center Icon */
+.slide-default-content {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+}
+
+.slide-default-content i {
+    font-size: 5rem;
+    color: white;
+}
+
+/* Hover Overlay */
+.slide-hover-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    /* Semi-transparent black */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    padding: 10px;
+    box-sizing: border-box;
+    color: white;
+}
+
+.music-slide:hover .slide-hover-overlay {
+    opacity: 1;
+}
+
+/* Hover Content Styling */
+.slide-info-top,
+.slide-info-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    position: relative;
+    /* For fukidashi */
+}
+
+.slide-info-top {
+    margin-bottom: 20px;
+}
+
+/* Reuse & Override List Styles */
+.slide-hover-overlay .music {
+    font-size: 1.2rem;
+    width: auto;
+    max-width: 80%;
+    margin-right: 15px;
+}
+
+.slide-hover-overlay .name {
+    font-size: 1rem;
+    width: auto;
+    margin: 0;
+    color: #ddd;
+}
+
+.slide-hover-overlay .link-icon {
+    font-size: 1.5rem;
+    margin-left: 0;
+}
+
+/* Fukidashi Adjustment for Slide */
+.slide-hover-overlay .fukidashi {
+    top: -40px;
+    right: -20px;
+    /* Adjust as needed */
+    white-space: nowrap;
+}

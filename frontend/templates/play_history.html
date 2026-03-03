@@ -1,0 +1,55 @@
+{% extends 'components/base.html' %}
+{% block title %}Recently Played{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/music_list_design.css') }}">
+{% endblock %}
+{% block content %}
+<div class="music-list-container">
+    <div class="music-list-header">
+        <h2 class="music-list-title">最近聴いた曲</h2>
+    </div>
+    {% if tracks %}
+    <div class="music-grid">
+        {% for track in tracks %}
+        <div class="music-card">
+            <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}">
+                <div class="album-artwork-placeholder">
+                    {% if track.thumbnail_path %}
+                    <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit" loading="lazy">
+                    {% else %}
+                    <i class="fa-solid fa-music"></i>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="card-overlay">
+                <div class="card-info">
+                    <div class="song-title">{{ track.title }}</div>
+                    <div class="artist-name">{{ track.creator_name }}</div>
+                </div>
+                <div class="card-purchase">
+                    {% if track.is_liked %}
+                    <i id="like-btn"
+                        class="fa-solid fa-heart product-detail-icon i-wrapper-hover detail-i-hover active like-btn"
+                        style="color: #ff0088;" data-track-id="{{ track.track_id }}"></i>
+                    {% else %}
+                    <i id="like-btn"
+                        class="fa-regular fa-heart product-detail-icon i-wrapper-hover detail-i-hover like-btn"
+                        data-track-id="{{ track.track_id }}" style="color: white;"></i>
+                    {% endif %}
+
+                    <span class="price">¥ {{ "{:,.0f}".format(track.price) }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align: center; margin-top: 50px; color: #ffffff99;">
+        <p>まだ再生履歴がありません。</p>
+        <a href="{{ url_for('home.home') }}" style="color: #ffffffe6; text-decoration: underline;">トップページへ戻る</a>
+    </div>
+    {% endif %}
+</div>
+<script src="{{ url_for('static', filename='js/play_history.js') }}"></script>
+{% endblock %}

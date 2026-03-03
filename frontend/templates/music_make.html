@@ -1,0 +1,530 @@
+{% extends 'components/base.html' %}
+
+{# title #}
+{% block title %}楽曲制作 - DAW{% endblock %}
+
+{# headに追加要素あれば #}
+{% block head_extra %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                fontFamily: {
+                    'sans': ['Inter', 'sans-serif'],
+                    'display': ['Space Grotesk', 'sans-serif'],
+                },
+                colors: {
+                    'dark': {
+                        '900': '#0a0a0f',
+                        '800': '#12121a',
+                        '700': '#1a1a24',
+                        '600': '#24242e',
+                        '500': '#2e2e3a',
+                    },
+                    'accent': {
+                        'purple': '#7c3aed',
+                        'blue': '#3b82f6',
+                        'cyan': '#06b6d4',
+                        'green': '#10b981',
+                    }
+                }
+            }
+        }
+    }
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/daw.css') }}">
+<style>
+    .daw-container {
+        height: calc(100vh - 4rem);
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .timeline-ruler {
+        background: linear-gradient(to bottom, #1a1a24, #12121a);
+    }
+    
+    .timeline-grid {
+        background-image: 
+            linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 50px 100%;
+    }
+    
+    .track-row:hover {
+        background-color: rgba(255,255,255,0.02);
+    }
+    
+    .audio-clip {
+        cursor: grab;
+        transition: box-shadow 0.2s, transform 0.2s;
+    }
+    
+    .audio-clip:hover {
+        box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.5);
+    }
+    
+    .audio-clip.dragging {
+        cursor: grabbing;
+        opacity: 0.8;
+        transform: scale(1.02);
+    }
+    
+    .playhead {
+        transition: left 0.05s linear;
+    }
+    
+    .drop-indicator {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #7c3aed;
+        pointer-events: none;
+        display: none;
+    }
+    
+    .track-timeline.drag-over {
+        background-color: rgba(124, 58, 237, 0.1);
+    }
+    
+    input[type="range"] {
+        -webkit-appearance: none;
+        background: transparent;
+    }
+    
+    input[type="range"]::-webkit-slider-track {
+        height: 4px;
+        background: #2e2e3a;
+        border-radius: 2px;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 12px;
+        height: 12px;
+        background: #7c3aed;
+        border-radius: 50%;
+        margin-top: -4px;
+        cursor: pointer;
+    }
+</style>
+{% endblock %}
+
+{# 中身 #}
+{% block content %}
+<style>
+    /* DAWページ専用のスタイル - base.htmlのレイアウトを上書き */
+    body {
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #0a0a0f !important;
+    }
+    
+    html {
+        overflow: hidden !important;
+        height: 100% !important;
+    }
+    
+    .main-wrapper {
+        height: 100vh !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    .notification-flex {
+        height: 100vh !important;
+        overflow: hidden !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+    }
+    
+    .hidden-content-notification {
+        height: 100% !important;
+        overflow: hidden !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        flex: 1 !important;
+    }
+    
+    .daw-container {
+        height: 100vh !important;
+        width: 100% !important;
+        position: relative !important;
+        z-index: 1 !important;
+        background: #0a0a0f !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    /* ヘッダーとナビゲーションを非表示 */
+    header {
+        display: none !important;
+    }
+    
+    .nav-wrapper {
+        display: none !important;
+    }
+    
+    footer {
+        display: none !important;
+    }
+    
+    .notification-wrapper {
+        display: none !important;
+    }
+    
+    /* common.cssの影響を無効化 */
+    .daw-container * {
+        box-sizing: border-box;
+    }
+</style>
+<div class="daw-container">
+    <div class="flex-1 flex overflow-hidden">
+        <aside id="libraryPanel" class="w-80 bg-dark-800 border-r border-dark-600 flex flex-col">
+            <div class="p-4 border-b border-dark-600">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-semibold">Audio Library</h2>
+                    <button onclick="document.getElementById('uploadModal').classList.remove('hidden')" class="text-accent-purple hover:text-purple-400">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                    </button>
+                </div>
+                <input type="text" id="librarySearch" placeholder="Search audio..." 
+                    class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-accent-purple">
+            </div>
+            
+            <div class="p-2 border-b border-dark-600 flex gap-1 overflow-x-auto">
+                <button onclick="filterLibrary('all')" class="lib-filter active px-3 py-1 text-xs rounded bg-dark-600" data-filter="all">All</button>
+                <button onclick="filterLibrary('drums')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="drums">Drums</button>
+                <button onclick="filterLibrary('guitar')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="guitar">Guitar</button>
+                <button onclick="filterLibrary('piano')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="piano">Piano</button>
+                <button onclick="filterLibrary('bass')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="bass">Bass</button>
+                <button onclick="filterLibrary('melody')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="melody">Melody</button>
+                <button onclick="filterLibrary('vocal')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="vocal">Vocal</button>
+                <button onclick="filterLibrary('fx')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="fx">FX</button>
+                <button onclick="filterLibrary('other')" class="lib-filter px-3 py-1 text-xs rounded bg-dark-700 hover:bg-dark-600" data-filter="other">Other</button>
+            </div>
+            
+            <div id="libraryList" class="flex-1 overflow-y-auto p-2 space-y-1">
+            </div>
+        </aside>
+        
+        <main class="flex-1 min-w-0 flex flex-col overflow-hidden bg-dark-900">
+            <div class="p-4 bg-dark-800 border-b border-dark-600 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="{{ url_for('home.home') }}" class="px-3 py-2 bg-dark-700 hover:bg-dark-600 rounded-md text-sm font-medium text-white transition-colors">
+                        ← ホームに戻る
+                    </a>
+                    <select id="projectSelect" class="px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                        <option value="">New Project</option>
+                    </select>
+                    <button id="deleteProjectBtn" class="p-2 bg-dark-700 hover:bg-red-600/30 border border-dark-600 rounded-md text-gray-300 hover:text-red-300 transition-colors" title="現在のプロジェクトを削除">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    </button>
+                    <input type="text" id="projectName" value="Untitled Project" 
+                        class="px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple w-48">
+                    <button onclick="saveProject()" class="px-4 py-2 bg-dark-600 hover:bg-dark-500 rounded-md text-sm font-medium transition-colors">
+                        Save
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-2">
+                        <label class="text-sm text-gray-400">BPM:</label>
+                        <input type="number" id="projectBpm" value="120" min="60" max="200"
+                            class="w-16 px-2 py-1 bg-dark-700 border border-dark-600 rounded text-sm text-white text-center focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                    </div>
+                    <button onclick="addTrack()" class="flex items-center gap-2 px-4 py-2 bg-accent-purple hover:bg-purple-600 rounded-md text-sm font-medium transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Add Track
+                    </button>
+                    <button onclick="openPublishModal()" class="flex items-center gap-2 px-4 py-2 bg-accent-green hover:bg-green-600 rounded-md text-sm font-medium transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        サイトに投稿
+                    </button>
+                    <button onclick="exportProject()" class="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 rounded-md text-sm font-medium transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        ファイルとして書き出し
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-auto relative" id="timelineContainer">
+                <div class="sticky top-0 z-10">
+                    <div class="flex">
+                        <div class="w-48 flex-shrink-0 bg-dark-800 border-r border-dark-600 h-8"></div>
+                        <div id="timelineRuler" class="flex-1 h-8 timeline-ruler border-b border-dark-600 relative overflow-hidden">
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="tracksContainer" class="relative">
+                    <div id="playhead" class="playhead absolute top-0 bottom-0 w-0.5 bg-accent-purple z-20 cursor-ew-resize" style="left: 192px;">
+                        <div class="absolute -top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-accent-purple rotate-45"></div>
+                    </div>
+                </div>
+                <div class="hidden">
+                    <input type="number" id="projectDuration" value="60" min="10" max="600">
+                    <select id="exportFormat">
+                        <option value="wav" selected>WAV</option>
+                        <option value="mp3">MP3 (320kbps)</option>
+                    </select>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div id="transportBar" class="h-20 bg-dark-800 border-t border-dark-600 flex items-center px-6 gap-8">
+        <div class="flex items-center gap-4">
+            <button onclick="stopPlayback()" class="w-10 h-10 bg-dark-600 hover:bg-dark-500 rounded-md flex items-center justify-center transition-colors">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="6" y="6" width="12" height="12"/>
+                </svg>
+            </button>
+            <button onclick="togglePlayback()" id="playPauseBtn" class="w-14 h-14 bg-accent-purple hover:bg-purple-600 rounded-full flex items-center justify-center transition-colors">
+                <svg id="playIcon" class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M8 5v14l11-7z"/>
+                </svg>
+                <svg id="pauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24">
+                    <rect x="6" y="4" width="4" height="16"/>
+                    <rect x="14" y="4" width="4" height="16"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="flex-1">
+            <div class="flex items-center gap-4">
+                <span id="currentTime" class="font-mono text-lg">0:00.0</span>
+                <div class="flex-1 h-2 bg-dark-600 rounded-full overflow-hidden cursor-pointer" id="progressBar">
+                    <div id="progressFill" class="h-full bg-accent-purple transition-all" style="width: 0%"></div>
+                </div>
+                <span id="totalTime" class="font-mono text-lg text-gray-400">1:00.0</span>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="flex items-center gap-2 bg-dark-700 rounded-md px-2 py-1">
+                <button onclick="zoomOut()" class="p-1 text-gray-400 hover:text-white transition-colors" title="Zoom Out">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"/>
+                    </svg>
+                </button>
+                <button onclick="resetZoom()" class="px-2 text-xs text-gray-400 hover:text-white" title="Reset Zoom">
+                    <span id="zoomLevel">100%</span>
+                </button>
+                <button onclick="zoomIn()" class="p-1 text-gray-400 hover:text-white transition-colors" title="Zoom In">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                </svg>
+                <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="1" class="w-24">
+            </div>
+            
+        </div>
+    </div>
+</div>
+<div id="clipContextMenu" class="hidden fixed z-50 bg-dark-800 border border-dark-600 rounded-md shadow-xl text-sm text-gray-100 min-w-44 overflow-hidden">
+    <button data-action="edit" class="w-full text-left px-3 py-2 text-gray-100 hover:bg-dark-700">編集</button>
+    <button data-action="duplicate" class="w-full text-left px-3 py-2 text-gray-100 hover:bg-dark-700">複製</button>
+    <button data-action="split" class="w-full text-left px-3 py-2 text-gray-100 hover:bg-dark-700">再生位置で分割</button>
+    <button data-action="delete" class="w-full text-left px-3 py-2 hover:bg-red-600/20 text-red-300">削除</button>
+</div>
+
+<div id="uploadModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-dark-800 rounded-xl p-8 w-full max-w-md border border-dark-600">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-display text-xl font-bold">Upload Audio</h2>
+            <button onclick="document.getElementById('uploadModal').classList.add('hidden')" class="text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <form id="uploadForm" enctype="multipart/form-data" class="space-y-4">
+            <div id="dropZone" class="border-2 border-dashed border-dark-500 rounded-lg p-8 text-center hover:border-accent-purple transition-colors cursor-pointer">
+                <input type="file" id="fileInput" name="file" accept=".mp3,.wav" class="hidden" required>
+                <svg class="w-12 h-12 mx-auto text-gray-500 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+                </svg>
+                <p class="text-gray-400 mb-2">クリックしてファイルを選択できます（ドラッグ＆ドロップも対応）</p>
+                <p class="text-gray-500 text-sm">MP3 / WAV（最大 50MB）</p>
+                <p id="selectedFile" class="text-accent-purple mt-2 hidden"></p>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">Title</label>
+                <input type="text" name="title" class="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">Category</label>
+                <select name="category" class="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                    <option value="drums">Drums</option>
+                    <option value="guitar">Guitar</option>
+                    <option value="piano">Piano</option>
+                    <option value="bass">Bass</option>
+                    <option value="melody">Melody</option>
+                    <option value="fx">FX</option>
+                    <option value="vocal">Vocal</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="w-full bg-accent-purple hover:bg-purple-600 text-white py-3 rounded-md font-semibold transition-colors">
+                Upload
+            </button>
+        </form>
+    </div>
+</div>
+<div id="clipEditModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-dark-800 rounded-xl p-6 w-full max-w-md border border-dark-600">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-display text-xl font-bold">Edit Clip</h2>
+            <button onclick="closeClipEditor()" class="text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div id="clipEditContent" class="space-y-5">
+            <div class="flex items-center gap-4 p-3 bg-dark-700 rounded-lg">
+                <div class="w-10 h-10 bg-accent-purple/20 rounded-lg flex items-center justify-center">
+                    <svg class="w-5 h-5 text-accent-purple" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+                    </svg>
+                </div>
+                <div>
+                    <p id="clipEditTitle" class="font-medium">Clip Name</p>
+                    <p id="clipEditDuration" class="text-sm text-gray-400">Duration: 0.0s</p>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm text-gray-400 mb-2">Volume</label>
+                <div class="flex items-center gap-3">
+                    <input type="range" id="clipVolume" min="0" max="2" step="0.01" value="1" class="flex-1">
+                    <span id="clipVolumeValue" class="text-sm w-12 text-right">100%</span>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Fade In (seconds)</label>
+                    <input type="number" id="clipFadeIn" min="0" max="10" step="0.1" value="0"
+                        class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Fade Out (seconds)</label>
+                    <input type="number" id="clipFadeOut" min="0" max="10" step="0.1" value="0"
+                        class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Trim Start (seconds)</label>
+                    <input type="number" id="clipTrimStart" min="0" step="0.1" value="0"
+                        class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Trim End (seconds)</label>
+                    <input type="number" id="clipTrimEnd" min="0" step="0.1" value="0"
+                        class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+                </div>
+            </div>
+            
+            <div class="flex gap-3 pt-2">
+                <button onclick="saveClipEdits()" class="flex-1 bg-accent-purple hover:bg-purple-600 text-white py-2.5 rounded-md font-medium transition-colors">
+                    Save Changes
+                </button>
+                <button onclick="deleteSelectedClip()" class="px-4 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-md font-medium transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="publishModal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center z-50">
+    <div class="bg-dark-800 rounded-xl p-8 w-full max-w-md border border-dark-600">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-display text-xl font-bold">サイトに投稿</h2>
+            <button onclick="closePublishModal()" class="text-gray-400 hover:text-white">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="publishForm" class="space-y-4" onsubmit="publishProject(event)">
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">タイトル</label>
+                <input type="text" id="publishTitle"
+                       class="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-accent-purple"
+                       placeholder="曲のタイトル">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">説明</label>
+                <textarea id="publishDescription" rows="3"
+                          class="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-accent-purple"
+                          placeholder="どんな楽曲か説明を書いてください"></textarea>
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">サムネ画像（任意）</label>
+                <input type="file" id="publishThumbnail" accept=".png,.jpg,.jpeg,.gif"
+                       class="w-full px-3 py-2 bg-dark-700 border border-dark-600 rounded-md text-sm text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-400 mb-2">価格（円）</label>
+                <input type="number" id="publishPrice" min="0" step="10" value="300"
+                       class="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-md text-white focus:outline-none focus:ring-2 focus:ring-accent-purple">
+            </div>
+
+            <div class="flex gap-3 pt-4">
+                <button type="submit"
+                        class="flex-1 bg-accent-green hover:bg-green-600 text-white py-2.5 rounded-md font-medium transition-colors">
+                    投稿する
+                </button>
+                <button type="button" onclick="closePublishModal()"
+                        class="px-4 bg-dark-700 hover:bg-dark-600 text-white py-2.5 rounded-md font-medium transition-colors">
+                    キャンセル
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+{% block footer %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/daw.js') }}"></script>
+{% endblock %}

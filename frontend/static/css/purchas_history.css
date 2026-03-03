@@ -1,0 +1,34 @@
+/* 購入履歴：再生履歴と同じカードレイアウト + 購入日時・価格 */
+
+.purchase-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.purchase-date {
+  display: block;
+}
+
+.purchase-price {
+  font-weight: 700;
+  color: var(--primary, #6a7bff);
+}
+
+.purchase-history-empty {
+  text-align: center;
+  margin-top: 50px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.purchase-history-empty a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: underline;
+}
+
+.purchase-history-empty a:hover {
+  color: #fff;
+}

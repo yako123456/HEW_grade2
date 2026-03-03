@@ -1,0 +1,292 @@
+.product-detail-user-wrapper {
+    width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.product-detail-user {
+    display: flex;
+}
+
+.product-detail-user .user-icon i{
+    width: 50px;
+    aspect-ratio: 1 / 1;
+    line-height: 50px;
+    font-size: 45px;
+    color: white;
+}
+
+.user-name-wrapper {
+    margin-left: 10px;
+}
+
+.user-name-wrapper .user-name{
+    line-height: 35px;
+    font-size: 20px;
+    color: white;
+}
+
+.user-name-wrapper .user-id {
+    line-height: 15px;
+    font-size: small;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.product-detail-follow {
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50px;
+    font-size: 15px;
+    line-height: 40px;
+    padding: 0 30px;
+}
+
+.product-detail-hr {
+    width: 1000px;
+    background-color: rgba(255, 255, 255, 0.2);
+    border: none;
+    height: 2px;
+    margin: 20px auto 30px;
+}
+
+.product-detail-wrapper {
+    width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+}
+
+.product-detail-thumbnail {
+    width: 450px;
+    aspect-ratio: 1 / 1;
+    background: linear-gradient(-45deg, #67D944, #CFCD85);
+    border-radius: 30%;
+    overflow: hidden;
+    text-align: center;
+    width: 450px;
+    border: none;
+    container-type: inline-size;
+    margin: 25px;
+}
+
+.product-detail-thumbnail i {
+    line-height: 450px;
+    font-size: 20cqw;
+    color: white;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 30%;
+    border: none;
+}
+
+.product-detail-right {
+    width: 500px;
+    padding: 20px;
+    color: white;
+}
+
+.product-detail-icon-wrapper {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+}
+
+.product-detail-icon {
+    font-size: 14px;
+    line-height: 14px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    margin-right: 10px;
+    border-radius: 15px;
+    color: white;
+}
+
+.trial-listening {
+    display: flex;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    background-color: transparent;
+    padding: 12px 20px;
+    font-size: 14px;
+    line-height: 14px;
+    border-radius: 15px;
+}
+
+.trial-listening i {
+    margin-left: 5px;
+}
+
+.puroduct-detail-button-container {
+    display: flex;
+    /* flex-direction: column; */
+    justify-content: space-between;
+    margin: 10px 0;
+    text-align: center;
+}
+
+.puroduct-detail-button-container a {
+    border: none;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    border-radius: 20px;
+    width: 220px;
+}
+
+.puroduct-detail-button-container a:hover {
+    opacity: 0.5;
+    transition: 0.2s;
+}
+
+.puroduct-detail-button-container a i {
+    padding-top: 10px;
+}
+
+.product-detail-explanation {
+    margin-top: 30px;
+}
+
+.product-detail-explanation p {
+    font-size: small;
+    color: rgb(234, 234, 234);
+}
+
+.detail-i-hover:hover {
+    border: 1px solid rgba(255, 255, 255, 0);
+}
+
+.product-detail-back {
+    width: 1000px;
+    margin: 0 auto;
+}
+
+.product-detail-back a p {
+    color: white;
+}
+
+.product-detail-comments {
+        width: 100%;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .comment-list {
+        margin-bottom: 20px;
+    }
+
+    .comment-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 10px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+
+    .comment-user {
+        font-weight: bold;
+        font-size: 0.9em;
+        color: #ccc;
+    }
+
+    .comment-content {
+        margin-top: 5px;
+        font-size: 1em;
+    }
+
+    .comment-delete-btn {
+        margin-top: 8px;
+        padding: 4px 10px;
+        border-radius: 5px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: transparent;
+        color: #ddd;
+        cursor: pointer;
+    }
+
+    .comment-delete-btn:hover {
+        opacity: 0.8;
+    }
+
+    .comment-date {
+        font-size: 0.8em;
+        color: #888;
+        text-align: right;
+    }
+
+    .comment-form {
+        display: flex;
+        gap: 10px;
+    }
+
+    .comment-input {
+        flex: 1;
+        padding: 10px;
+        border-radius: 5px;
+        border: none;
+        background: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .comment-submit {
+        padding: 10px 20px;
+        border-radius: 5px;
+        border: none;
+        background: #007bff;
+        color: white;
+        cursor: pointer;
+    }
+
+    .fa-heart.active {
+        color: #ff0088 !important;
+    }
+
+    @keyframes pop {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .pop-anim {
+        animation: pop 0.3s ease;
+    }
+
+.product-detail-follow {
+    background-color: #007bff;
+    color: white;
+    border: 1px solid transparent; 
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+.product-detail-follow:hover {
+    transform: scale(1.05);
+    filter: brightness(1.1);
+    box-shadow: 0 5px 15px rgba(0, 123, 255, 0.4);
+}
+
+.product-detail-follow:active {
+    transform: scale(0.95);
+}
+
+.product-detail-follow.is-active {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: none;
+}
+
+.product-detail-follow.is-active:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 5px 15px rgba(108, 117, 125, 0.4);
+}

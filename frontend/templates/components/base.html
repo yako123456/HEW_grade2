@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}{% endblock %}</title>
+    <!-- 外部リソースのプリコネクト（高速化） -->
+    <link rel="preconnect" href="https://use.fontawesome.com">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+    <link href="https://use.fontawesome.com/releases/v6.6.0/css/all.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/loading.css') }}">
+
+    <!-- ファビコン -->
+    <link rel="icon" type="image/png" sizes="96x96" href="{{ url_for('static', filename='img/favicon-96x96.png') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+    <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon.ico') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon.png') }}">
+
+    <script>
+        if (window.location && window.location.pathname === '/') {
+            document.documentElement.classList.add('loading-enabled');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/loading.js') }}"></script>
+    {% block head_extra %}{% endblock %}
+</head>
+
+<body>
+    <!-- ローディング画面 -->
+    <div id="loading-overlay">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fa-solid fa-music"></i>
+            </div>
+            <p class="loading-text">Loading...</p>
+        </div>
+    </div>
+    <!-- ローディング画面ここまで -->
+    <div class="ambient-orbs" aria-hidden="true"></div>
+    <header>
+        <a href="{{ url_for('home.home') }}" class="logo-wrapper hidden-content-header">
+            <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ロゴ">
+        </a>
+        <form action="{{ url_for('search.search') }}" method="GET" class="search-box notification">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" name="q" id="search-input" placeholder="キーワードで検索"
+                value="{{ request.args.get('q', '') }}">
+        </form>
+        {% if session.get('username') %}
+        <div class="icon-wrapper hidden-content-header">
+            <div>
+                <div class="i-wrapper i-wrapper-hover" id="notificationIcon"
+                    style="position: relative; cursor: pointer;">
+                    <i class="fa-solid fa-bell"></i>
+                    <span id="notification-badge" class="notification-badge"></span>
+                    <div id="notification-dropdown" class="notification-dropdown">
+                        <div class="notification-header">
+                            <span>通知</span>
+                            <small id="mark-read-all" style="cursor: pointer;">既読にする</small>
+                        </div>
+                        <div id="notification-list" class="notification-list-container">
+                            <p style="padding: 20px; font-size: 0.8rem; color: #ccc;">通知はありません</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ url_for('user.mypage') }}">
+                <div class="i-wrapper i-wrapper-hover">
+                    <div {% if request.path==url_for('user.mypage') %} class="active" {% endif %}>
+                        <i class="fa-solid fa-circle-user"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% else %}
+        <div class="icon-wrapper">
+            <a href="{{ url_for('auth.login') }}" style="color: white;">ログイン</a>
+        </div>
+        {% endif %}
+    </header>
+    <main class="main-wrapper">
+        <nav class="nav-wrapper hidden-content">
+            <a href="{{ url_for('home.home') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('home.home') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-house"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">Home</p>
+                </div>
+            </a>
+            <a href="{{ url_for('player.short') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('player.short') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">Short</p>
+                </div>
+            </a>
+            <a href="{{ url_for('music.music_make') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('music.music_make') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-circle-plus"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">楽曲制作</p>
+                </div>
+            </a>
+            <a href="{{ url_for('user.good') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('user.good') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">いいね</p>
+                </div>
+            </a>
+            <a href="{{ url_for('cart.cart') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('cart.cart') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">カート</p>
+                </div>
+            </a>
+            <a href="{{ url_for('history.play_history') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('history.play_history') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-clock-rotate-left"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">再生履歴</p>
+                </div>
+            </a>
+            <a href="{{ url_for('history.purchase_history') }}">
+                <div class="icon-box">
+                    <div class="i-wrapper i-wrapper-hover">
+                        <div {% if request.path==url_for('history.purchase_history') %} class="active" {% endif %}>
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </div>
+                    </div>
+                    <p class="p-none">購入履歴</p>
+                </div>
+            </a>
+        </nav>
+        <div class="notification-flex">
+            <div class="notification-wrapper notification-wrapper-none"></div>
+            <div class="hidden-content hidden-content-notification">
+                {% block content %}
+                {% endblock %}
+            </div>
+        </div>
+        <div class="search-hidden-box hidden">
+            <div class="search-tag-wrapper">
+                <div class="search-tag-content">
+                    <p>#○○○○</p>
+                </div>
+                <div class="search-tag-content">
+                    <p>#○○</p>
+                </div>
+                <div class="search-tag-content">
+                    <p>#○○○○○○</p>
+                </div>
+                <div class="search-tag-content">
+                    <p>#○○○○</p>
+                </div>
+            </div>
+            <hr>
+            <div class="search-history-wrapper">
+                {% if search_keyword_history|default([], true) %}
+                {% for keyword in search_keyword_history %}
+                <a href="{{ url_for('search.search', q=keyword) }}">
+                    <div class="search-history-content">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <p>{{ keyword }}</p>
+                    </div>
+                </a>
+                {% endfor %}
+                {% else %}
+                <div class="search-history-content">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    <p>検索履歴はありません</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <script src="{{ url_for('static', filename='js/search.js') }}"></script>
+        <script src="{{ url_for('static', filename='js/base.js') }}"></script>
+    </main>
+    {% block footer %}
+    <footer>
+        <hr>
+        <div class="footer-copy-wrapper">
+            <p><small>&copy;コピーライト</small></p>
+        </div>
+    </footer>
+    {% endblock %}
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

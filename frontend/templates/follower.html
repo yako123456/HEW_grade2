@@ -1,0 +1,75 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}フォロワー一覧{% endblock %} {# headに追加要素あれば #} {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/follower.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %} {% block content %}
+<section class="follower-page">
+  <div class="follower-page-header">
+    <div>
+      <p class="follower-page-label">フォロワー一覧</p>
+    </div>
+  </div>
+  <div id="main-content" class="follower-page-main">
+    <div class="container">
+      {% if followers_list|length > 0 %}
+      <div class="follower-grid">
+        {% for follower in followers_list %}
+        <div class="follower-item">
+          <div class="follower-info">
+            <p class="follower-username">{{ follower.username }}</p>
+            <button class="follow-btn {% if follower.is_following %}following{% endif %}" data-user-id="{{ follower.user_id }}">
+              {% if follower.is_following %}フォロー中{% else %}フォロー{% endif %}
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-followers">フォロワーがいません。</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const followButtons = document.querySelectorAll('.follow-btn');
+  
+  followButtons.forEach(button => {
+    button.addEventListener('click', async function(e) {
+      e.preventDefault();
+      const userId = this.dataset.userId;
+      
+      try {
+        const response = await fetch(`/toggle_follow/${userId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          if (data.status === 'followed') {
+            this.classList.add('following');
+            this.textContent = 'フォロー中';
+          } else if (data.status === 'unfollowed') {
+            this.classList.remove('following');
+            this.textContent = 'フォロー';
+          }
+        } else {
+          alert('エラーが発生しました: ' + (data.message || ''));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('通信エラーが発生しました');
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

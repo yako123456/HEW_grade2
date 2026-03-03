@@ -1,0 +1,227 @@
+.user-background {
+    width: 80%;
+    height: 200px;
+    background-color: blue;
+    border-radius: 50px;
+    margin: 0 auto;
+}
+
+.user-detail-wrapper {
+    width: 80%;
+    display: flex;
+    margin: -60px auto 0;
+    padding: 0 20px;
+    justify-content: space-between;
+}
+
+.user-follow-wrapper {
+    width: 40%;
+    display: flex;
+    align-items: flex-end;
+}
+
+.user-follow {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 5px 20px;
+    border-radius: 50px;
+    color: white;
+    margin: 20px;
+    height: fit-content;
+}
+
+.user-icon {
+    width: 150px;
+    height: 150px;
+    border-radius: 100px;
+    background-color: white;
+}
+
+.logout-wrapper {
+    width: 40%;
+    display: flex;
+    align-items: flex-end;
+}
+
+.logout {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 5px 20px;
+    border-radius: 50px;
+    color: white;
+    margin: 20px;
+    height: fit-content;
+    margin-left: auto;
+}
+
+.user-name-wrapper {
+    text-align: center;
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 5px 200px;
+    width: fit-content;
+    margin: 20px auto;
+    border-radius: 100px;
+}
+
+.user-name {
+    font-weight: normal;
+}
+
+.user-id {
+    font-size: small;
+}
+
+/* プロフィール編集 */
+.profile-edit-section {
+    width: 60%;
+    margin: 20px auto;
+    text-align: center;
+    color: white;
+}
+
+.profile-edit-section details summary {
+    cursor: pointer;
+    font-size: 1.1em;
+    margin-bottom: 15px;
+    list-style: none;
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 10px;
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.edit-form {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: left;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-group input[type="text"] {
+    width: 100%;
+    padding: 8px;
+    border-radius: 5px;
+    border: none;
+    box-sizing: border-box;
+    color: black;
+}
+
+.form-group input[type="file"] {
+    width: 100%;
+    padding: 8px;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 5px;
+    color: white;
+}
+
+.save-btn {
+    background-color: rgba(255, 255, 255, 0.5);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 1em;
+    width: 100%;
+}
+
+.save-btn:hover {
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+.mypage-tabs {
+        display: flex;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 40px;
+        margin-bottom: 24px;
+    }
+
+    .mypage-tab {
+        padding: 12px 24px;
+        color: rgba(255, 255, 255, 0.6);
+        cursor: pointer;
+        font-weight: 600;
+        position: relative;
+        transition: color 0.2s;
+    }
+
+    .mypage-tab:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .mypage-tab.active {
+        color: #fff;
+    }
+
+    .mypage-tab.active::after {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background-color: var(--primary, #6a7bff);
+        border-radius: 4px 4px 0 0;
+    }
+
+    .track-section {
+        display: none;
+    }
+
+    .track-section.active {
+        display: block;
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(5px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* 購入した曲：詳細・ダウンロード・DAWで使う */
+    .card-purchase-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .purchase-action-btn {
+        color: rgba(255, 255, 255, 0.9);
+        padding: 6px 10px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.1);
+        transition: background 0.2s, color 0.2s;
+    }
+    .purchase-action-btn:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+    /* 投稿した曲：削除ボタン */
+    .btn-delete-track {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 1em;
+    }
+    .btn-delete-track:hover {
+        color: #f87171;
+    }

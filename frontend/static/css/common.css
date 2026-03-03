@@ -1,0 +1,467 @@
+@charset "UTF-8";
+
+* {
+    box-sizing: border-box;
+}
+
+/* paddingとborderを幅と高さに含める */
+
+body {
+    font-family: 'Avenir', 'Helvetica Neue', 'Helvetica', 'Arial', 'Hiragino Sans', 'ヒラギノ角ゴシック', YuGothic, 'Yu Gothic', 'メイリオ', Meiryo, 'ＭＳ Ｐゴシック', 'MS PGothic';
+    line-height: 1.8;
+}
+
+ul,
+li {
+    list-style: none;
+}
+
+a {
+    text-decoration: none;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* リセット */
+body,
+h1,
+h2,
+h3,
+p,
+ul,
+li,
+dl,
+dt,
+dd {
+    margin: 0;
+    padding: 0;
+}
+
+img {
+    vertical-align: bottom;
+}
+
+/* googleフォント */
+.dela-gothic-one-regular {
+    font-family: "Dela Gothic One", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+}
+
+
+/* body */
+body {
+    /* background: linear-gradient(-45deg, #5c2952, #2a3d5b); */
+    background: linear-gradient(-45deg, #3f2656, #283a54);
+    min-height: 100vh;
+    position: relative;
+}
+
+.ambient-orbs {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.ambient-orb {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    filter: blur(2px);
+    box-shadow: 0 0 22px rgba(255, 255, 255, 0.2);
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition: transform 6s ease-in-out, opacity 6s ease-in-out;
+    will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient-orb {
+        transition: none;
+    }
+}
+
+/* header */
+header {
+    width: 100%;
+    display: flex;
+    padding: 30px 20px;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+}
+
+/* ロゴ */
+.logo-wrapper {
+    display: flex;
+    width: 150px;
+    align-items: center;
+}
+
+.logo-wrapper img {
+    border-radius: 999px;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.35), 0 0 28px rgba(97, 178, 255, 0.2);
+}
+
+/* 検索窓 */
+.search-box {
+    display: flex;
+    align-items: center;
+    width: calc(100% / 2.5);
+    height: auto;
+    border-radius: 100px;
+    padding: 5px 20px;
+    background-color: rgba(255, 255, 255, 0.2);
+    /* margin: 5px 0; */
+    margin: 0 auto;
+    box-shadow: 1px 1px 15px 1px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(20px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.search-box:focus-within {
+    transform: scale(1.03);
+}
+
+.search-box input[type="text"] {
+    width: 100%;
+    border: none;
+    background-color: rgba(255, 255, 255, 0);
+}
+
+.search-box input[type="text"]:focus {
+    outline: none;
+}
+
+.search-box i {
+    color: #ffffff;
+    margin-right: 1em;
+}
+
+::placeholder {
+    color: #ffffff;
+    opacity: 1;
+}
+
+input {
+    caret-color: white;
+}
+
+input[type="text"] {
+    color: white;
+}
+
+/* 検索窓フォーカス時 */
+@keyframes fadeup {
+    0% {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.search-hidden-box {
+    min-height: 80vh;
+    animation: 0.5s fadeup ease-in-out forwards;
+}
+
+.search-hidden-box hr {
+    width: calc(100% / 2.5);
+    margin-top: 30px;
+    background-color: rgba(255, 255, 255, 0.3);
+    height: 2px;
+    border: none;
+}
+
+.search-tag-wrapper {
+    display: flex;
+    width: calc(100% / 2.5);
+    margin: 0 auto;
+}
+
+.search-tag-content {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    width: fit-content;
+    color: #61B2FF;
+    padding: 3px 15px;
+    margin: 0 15px;
+}
+
+.search-history-wrapper {
+    width: calc(100% / 2.5);
+    margin: 0 auto;
+    padding-top: 30px;
+    padding-left: 20px;
+}
+
+.search-history-content {
+    display: flex;
+    color: white;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.search-history-content p {
+    margin-left: 10px;
+}
+
+/* ヘッダーアイコン */
+.icon-wrapper {
+    display: flex;
+    align-items: center;
+    width: 150px;
+    justify-content: space-between;
+    padding-left: 40px;
+}
+
+.icon-wrapper i {
+    color: white;
+}
+
+/* nav */
+.nav-wrapper {
+    margin: 0 35px;
+    width: fit-content;
+    padding: 10px;
+    border-radius: 20px;
+    position: fixed;
+    top: 100px;
+    left: 0px;
+    z-index: 9999;
+}
+
+.nav-wrapper:hover .p-none {
+    display: block;
+}
+
+.nav-wrapper:hover {
+    /* background-color: rgba(0, 0, 0, 0.1); */
+    backdrop-filter: blur(10px);
+    transition: 0.2s;
+}
+
+.icon-box {
+    color: white;
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+}
+
+.i-wrapper {
+    width: 50px;
+    aspect-ratio: 1 / 1;
+    text-align: center;
+    border-radius: 20px;
+}
+
+.i-wrapper i {
+    line-height: 50px;
+}
+
+@keyframes poyo {
+
+    from,
+    to {
+        transform: none;
+    }
+
+    10% {
+        transform: scale(1.2);
+    }
+
+    40% {
+        transform: scale(.9);
+    }
+
+    60% {
+        transform: scale(1.04);
+    }
+
+    80% {
+        transform: scale(.98);
+    }
+}
+
+.i-wrapper-hover:hover {
+    animation: poyo .6s ease 0s 1 normal running none;
+    background-color: rgba(255, 255, 255, 0.2);
+    transition: 0.1s;
+}
+
+.i-wrapper-hover .active {
+    background-color: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+}
+
+.p-none {
+    display: none;
+    margin-left: 10px;
+}
+
+/* フッター */
+footer {
+    margin-top: 120px;
+}
+
+footer hr {
+    width: calc(100% / 3);
+}
+
+.footer-copy-wrapper {
+    height: 100px;
+}
+
+footer p {
+    text-align: center;
+    line-height: 100px;
+    color: white;
+}
+
+.hidden {
+    display: none;
+    pointer-events: none;
+}
+
+.hidden-header {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.thumb-fit {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+/* 通知 */
+.notification-wrapper-style {
+    width: 20%;
+    position: fixed;
+    top: 110px;
+    right: 0;
+    height: 100vh;
+}
+
+.notification-wrapper-none {
+    display: none;
+}
+
+.hidden-content-notification-style {
+    width: 80%;
+    position: sticky;
+    top: 0;
+    left: 0;
+}
+
+.notification {
+    margin-right: calc(100% / 5);
+}
+
+.notification-content {
+    background-color: rgba(255, 255, 255, 0.2);
+    padding: 10px 20px;
+    margin: 20px;
+    border-radius: 20px;
+    color: white;
+}
+
+/* Notification Badge & Dropdown */
+.notification-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background-color: #ff0088;
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    display: none;
+    border: 2px solid rgba(40, 58, 84, 1);
+    /* Match header bg to look floating */
+}
+
+.notification-dropdown {
+    position: absolute;
+    top: 60px;
+    right: -20px;
+    width: 320px;
+    background-color: rgba(25, 25, 25, 0.95);
+    backdrop-filter: blur(15px);
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 10000;
+    text-align: left;
+}
+
+.notification-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.notification-header {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+}
+
+.notification-list-container {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.notification-item {
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    cursor: pointer;
+    transition: background-color 0.2s;
+    display: flex;
+    flex-direction: column;
+}
+
+.notification-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.notification-item.unread {
+    background-color: rgba(0, 123, 255, 0.15);
+    border-left: 3px solid #007bff;
+}
+
+.notif-content p {
+    font-size: 0.9rem;
+    color: #eee;
+    margin-bottom: 5px;
+    line-height: normal;
+}
+
+.notif-content small {
+    font-size: 0.75rem;
+    color: #aaa;
+}

@@ -1,0 +1,104 @@
+{% extends 'components/base.html' %}
+{# title #} 
+{% block title %}Product Detail{% endblock%}
+{# headに追加要素あれば #}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/product-detail.css') }}" />
+{% endblock %}
+{# 中身 #} 
+{% block content %}
+<div id="product-detail-meta"
+    data-track-id="{{ track.track_id }}"
+    data-login-url="{{ url_for('auth.login') }}"
+    data-log-play-url="{{ url_for('history.log_play', track_id=track.track_id) }}"
+    data-comments-url="{{ url_for('api.post_comment', track_id=track.track_id) }}"></div>
+<div class="product-detail-user-wrapper">
+    <div class="product-detail-user">
+        <div class="user-icon"><i class="fa-solid fa-circle-user"></i></div>
+        <div class="user-name-wrapper">
+            <div class="user-name">{{ track.creator_name }}</div>
+            <div class="user-id">＠{{ track.creator_id }}</div>
+        </div>
+    </div>
+    <div id="follow-btn" class="product-detail-follow {% if is_following %}is-active{% endif %}"
+        data-user-id="{{ track.creator_id }}">
+        <p>{% if is_following %}フォロー中{% else %}フォローする{% endif %}</p>
+    </div>
+</div>
+<hr class="product-detail-hr" />
+<div class="product-detail-wrapper">
+    <div class="product-detail-thumbnail">
+        {% if track.thumbnail_path %}
+        <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit">
+        {% else %}
+        <i class="fa-solid fa-music"></i>
+        {% endif %}
+    </div>
+    <div class="product-detail-right">
+        <h2>{{ track.title }}</h2>
+        <p>¥{{ "{:,.0f}".format(track.price) }}</p>
+        <div class="product-detail-icon-wrapper">
+            {% if is_liked %}
+            <i id="like-btn" class="fa-solid fa-heart product-detail-icon i-wrapper-hover detail-i-hover active"
+                style="color: #ff0088;" data-track-id="{{ track.track_id }}"></i>
+            {% else %}
+            <i id="like-btn" class="fa-regular fa-heart product-detail-icon i-wrapper-hover detail-i-hover"
+                data-track-id="{{ track.track_id }}"></i>
+            {% endif %}
+            <i id="comment-icon" class="fa-regular fa-message product-detail-icon i-wrapper-hover detail-i-hover"></i>
+            {% if track.preview_path or track.file_path %}
+            <audio controls preload="none" style="width: 150px; height: 30px">
+                <source src="{{ url_for('api.get_track', filename=track.preview_path or track.file_path) }}" type="audio/wav" />
+                お使いのブラウザは音声再生に対応していません。
+            </audio>
+            {% endif %}
+        </div>
+        <div class="puroduct-detail-button-container">
+            {% if is_owner_or_purchased %}
+            <p>購入済み、または自分の投稿です</p>
+            {% elif session.get('user_id') %} {% if is_in_cart %}
+            <p>カートに追加済み</p>
+            {% else %}
+            <a href="{{ url_for('cart.add_to_cart', track_id=track.track_id, next='detail') }}">
+                <p>カートに入れる</p>
+                <i class="fa-solid fa-cart-plus"></i>
+            </a>
+            <a href="{{ url_for('product.buy_now', track_id=track.track_id) }}">
+                <p>すぐに買う</p>
+                <i class="fa-solid fa-cart-shopping"></i>
+            </a>
+            {% endif %} {% else %}
+            <p>ログインして買う</p>
+            {% endif %}
+        </div>
+        <div class="product-detail-explanation">
+            <p>{{ track.description or '説明がありません' }}</p>
+        </div>
+        <div id="comment-section" class="product-detail-comments">
+            <h3>コメント</h3>
+            <div id="comment-list" class="comment-list">
+                {% for comment in comments %}
+                <div class="comment-item" data-comment-id="{{ comment.comment_id }}">
+                    <div class="comment-user">{{ comment.username }}</div>
+                    <div class="comment-content">{{ comment.content }}</div>
+                    {% if session.get('user_id') and session.get('user_id') == comment.user_id %}
+                    <button type="button" class="comment-delete-btn">削除</button>
+                    {% endif %}
+                    <div class="comment-date">{{ comment.created_at }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="comment-form">
+                <input type="text" id="comment-input" class="comment-input" placeholder="コメントを入力..." />
+                <button id="comment-submit" class="comment-submit">コメント</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="product-detail-back">
+    <a href="{{ url_for('home.home') }}">
+        <p>↼ back</p>
+    </a>
+</div>
+<script src="{{ url_for('static', filename='js/product_detail.js') }}"></script>
+{% endblock %}

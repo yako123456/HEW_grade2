@@ -1,0 +1,43 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}検索結果: {{ query }}{% endblock %}
+{# head #}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/music_list_design.css') }}" />
+{% endblock %}
+{% block content %}
+<div class="music-list-container">
+    <div class="music-list-header">
+        <h2 class="music-list-title">「{{ query }}」の検索結果 ({{ tracks|length }}件)</h2>
+    </div>
+    {% if tracks %}
+    <div class="music-grid">
+        {% for track in tracks %}
+        <div class="music-card">
+            <div class="album-artwork-placeholder">
+                {% if track.thumbnail_path %}
+                <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit" loading="lazy">
+                {% else %}
+                <i class="fa-solid fa-music"></i>
+                {% endif %}
+            </div>
+            <div class="card-overlay">
+                <div class="card-info">
+                    <div class="song-title">{{ track.title }}</div>
+                    <div class="artist-name">{{ track.creator_name or 'Unknown' }}</div>
+                </div>
+                <div class="card-purchase">
+                    <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}" class="link-icon" title="商品ページへ">
+                        <i class="fa-solid fa-cart-shopping" style="color: inherit"></i>
+                    </a>
+                    <span class="price">¥ {{ "{:,.0f}".format(track.price) }}</span>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>{% else %}
+    <p>該当する楽曲は見つかりませんでした。</p>
+    {% endif %}
+</div>
+{% endblock %}

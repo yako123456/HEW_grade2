@@ -1,0 +1,107 @@
+/* Scoped styles for the music list design (card grid) */
+.music-list-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.music-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.music-list-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--foreground, #fff);
+}
+
+.music-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.music-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+.music-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.album-artwork-placeholder {
+  width: 100%;
+  aspect-ratio: 1/1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  /* background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.02),
+    rgba(255, 255, 255, 0.01)
+  ); */
+  background: linear-gradient(-45deg, #67D944, #CFCD85);
+
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 2.25rem;
+}
+
+.card-overlay {
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.card-info {
+  flex: 1;
+  min-width: 0;
+}
+.song-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--foreground, #fff);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.artist-name {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.65);
+  margin-top: 4px;
+}
+
+.card-purchase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cart-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--primary, #6a7bff);
+}
+.price {
+  font-weight: 700;
+  color: var(--primary, #6a7bff);
+}
+
+/* small screens */
+@media (max-width: 480px) {
+  .music-list-title {
+    font-size: 1.25rem;
+  }
+  .music-grid {
+    gap: 12px;
+  }
+}

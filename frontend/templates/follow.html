@@ -1,0 +1,78 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}フォロー一覧{% endblock %} {# headに追加要素あれば #} {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/follow.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %} {% block content %}
+<section class="follow-page">
+  <div class="follow-page-header">
+    <div>
+      <p class="follow-page-label">フォロー一覧</p>
+    </div>
+  </div>
+  <div id="main-content" class="follow-page-main">
+    <div class="container">
+      {% if following_list|length > 0 %}
+      <div class="follow-grid">
+        {% for follow in following_list %}
+        <div class="follow-item">
+          <div class="follow-info">
+            <p class="follow-username">{{ follow.username }}</p>
+            <button class="follow-btn following" data-user-id="{{ follow.user_id }}">
+              フォロー中
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="no-follows">フォローしているユーザーはいません。</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const followButtons = document.querySelectorAll('.follow-btn');
+  
+  followButtons.forEach(button => {
+    button.addEventListener('click', async function(e) {
+      e.preventDefault();
+      const userId = this.dataset.userId;
+      const wasFollowing = this.classList.contains('following');
+      
+      try {
+        const response = await fetch(`/toggle_follow/${userId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          if (data.status === 'followed') {
+            this.classList.add('following');
+            this.textContent = 'フォロー中';
+          } else if (data.status === 'unfollowed') {
+            this.classList.remove('following');
+            this.textContent = 'フォロー';
+            // フォロー解除した場合、リストから削除
+            this.closest('.follow-item').remove();
+          }
+        } else {
+          alert('エラーが発生しました: ' + (data.message || ''));
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('通信エラーが発生しました');
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

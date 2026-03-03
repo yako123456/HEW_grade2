@@ -1,0 +1,94 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}Short{% endblock %}
+{# headに追加要素 #}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/short.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/common.css') }}">
+{% endblock %}
+{# 中身 #}
+{% block content %}
+<div id="short-meta" data-current-user-id="{{ session.get('user_id', '') }}" data-current-username="{{ session.get('username', '') }}" data-login-url="{{ url_for('auth.login') }}"></div>
+<div class="short-page">
+    <div id="shortScreenBg" class="short-screen-bg"></div>
+    <div class="short-feed-container" id="feedContainer">
+        <div id="startOverlay" class="start-overlay">
+            <div class="play-icon">▶</div>
+            <div class="start-text">Tap to Start</div>
+        </div>
+        {% for track in tracks %}
+        <div class="short-card" data-track-id="{{ track['track_id'] }}" data-color="hsl({{ loop.index * 60 }}, 70%, 50%)"
+            data-thumbnail-url="{% if track['thumbnail_path'] %}{{ url_for('api.get_jacket', filename=track['thumbnail_path']) }}{% endif %}">
+            {% if track['thumbnail_path'] %}
+            <div class="short-jacket-bg"
+                style="background-image: url('{{ url_for('api.get_jacket', filename=track['thumbnail_path']) }}');"></div>
+            {% endif %}
+            <canvas class="visualizer-canvas"></canvas>
+            <audio class="short-audio" src="{{ url_for('api.get_track', filename=track['preview_path']) }}" preload="metadata"
+                crossorigin="anonymous"></audio>
+            <div class="short-sidebar">
+                <button class="action-btn like-btn" onclick="toggleLike(this, {{ track['track_id'] }})">
+                    <div class="icon-box">
+                        <div class="i-wrapper i-wrapper-hover">
+                            <div class="active">
+                                {% if track['is_liked'] %}
+                                <i class="action-icon fa-solid fa-heart" style="color: #ff0088;"></i>
+                                {% else %}
+                                <i class="action-icon fa-regular fa-heart" style="color: white;"></i>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </button>
+                <button class="action-btn comment-btn" onclick="triggerComment(this, {{ track['track_id'] }})">
+                    <div class="icon-box">
+                        <div class="i-wrapper i-wrapper-hover">
+                            <div class="active">
+                                <i class="action-icon fa-solid fa-comment"></i>
+                            </div>
+                        </div>
+                    </div>
+                </button>
+                <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}" class="action-btn comment-btn">
+                    <div class="icon-box">
+                        <div class="i-wrapper i-wrapper-hover">
+                            <div class="active">
+                                <i class="fa-solid fa-cart-shopping"></i>
+                            </div>
+                        </div>
+                        <p class="p-none">カート</p>
+                    </div>
+                </a>
+            </div>
+            <div class="short-overlay">
+                <div class="short-info">
+                    <div class="short-title">{{ track['title'] }}</div>
+                    <div class="short-creator">@{{ track['username'] }}</div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="short-card">
+            <p style="color: white;">トラックがありません</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+<div id="commentModalOverlay" class="comment-modal-overlay" onclick="closeCommentModal(event)">
+    <div class="comment-modal" onclick="event.stopPropagation()">
+        <div class="comment-header">
+            <span>コメント</span>
+            <button class="close-btn" onclick="closeCommentModal(event)">×</button>
+        </div>
+        <div id="commentList" class="comment-list">
+            <div style="text-align: center; color: #888; margin-top: 20px;">Loading...</div>
+        </div>
+        <div class="comment-form">
+            <input type="text" id="commentInput" class="comment-input" placeholder="コメントを追加">
+            <button id="sendCommentBtn" class="comment-submit" onclick="submitComment()">コメント</button>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/short.js') }}"></script>
+{% endblock %}
+{% block footer %}{% endblock %}

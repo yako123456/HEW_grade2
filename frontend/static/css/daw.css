@@ -1,0 +1,245 @@
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #12121a;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #2e2e3a;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #3e3e4a;
+}
+
+::selection {
+    background: rgba(124, 58, 237, 0.3);
+}
+
+.notification {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+.library-item.dragging {
+    opacity: 0.5;
+}
+
+.track-timeline.drag-over {
+    background-color: rgba(124, 58, 237, 0.1) !important;
+}
+
+.audio-clip {
+    transition: transform 0.1s, box-shadow 0.2s;
+}
+
+.audio-clip:hover {
+    z-index: 10;
+}
+
+.audio-clip.dragging {
+    opacity: 0.9;
+    z-index: 20;
+}
+
+/* Global Text Visibility */
+.daw-container {
+    color: #e0e0e0;
+}
+
+.daw-container h1,
+.daw-container h2,
+.daw-container h3,
+.daw-container h4,
+.daw-container h5,
+.daw-container h6 {
+    color: #ffffff;
+}
+
+.daw-container label,
+.daw-container span,
+.daw-container p {
+    color: #e0e0e0;
+}
+
+.daw-container input,
+.daw-container select,
+.daw-container textarea {
+    color: #ffffff;
+    background-color: #1a1a24;
+    /* Darker background for inputs */
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.daw-container input::placeholder {
+    color: #6b7280;
+}
+
+/* Specific Items */
+.sample-item,
+.library-item {
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.sample-item:hover,
+.library-item:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.track-label {
+    color: #ffffff;
+    font-weight: 500;
+}
+
+.track-row {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.time-marker {
+    color: #aaaaaa;
+}
+
+/* Custom Range Slider (Modern Fader Style) */
+input[type="range"] {
+    -webkit-appearance: none;
+    /* Hide default */
+    appearance: none;
+    width: 100%;
+    background: transparent;
+    height: 24px;
+    /* Touch target size */
+    margin: 0;
+    cursor: pointer;
+}
+
+input[type="range"]:focus {
+    outline: none;
+}
+
+/* Webkit Track */
+input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: linear-gradient(to right, #2e2e3a, #3e3e4a);
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Webkit Thumb */
+input[type="range"]::-webkit-slider-thumb {
+    height: 14px;
+    width: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    -webkit-appearance: none;
+    margin-top: -5px;
+    /* (trackHeight / 2) - (thumbHeight / 2) */
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    transition: transform 0.1s ease, background-color 0.1s, box-shadow 0.1s;
+    border: 1px solid #ddd;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.8);
+    /* Purple glow on hover */
+    background: #f0f0f0;
+}
+
+/* Firefox Track */
+input[type="range"]::-moz-range-track {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    background: linear-gradient(to right, #2e2e3a, #3e3e4a);
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Firefox Thumb */
+input[type="range"]::-moz-range-thumb {
+    height: 14px;
+    width: 14px;
+    border: 1px solid #ddd;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    transition: transform 0.1s ease, box-shadow 0.1s;
+}
+
+input[type="range"]::-moz-range-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 10px rgba(124, 58, 237, 0.8);
+}
+
+/* Reset buttons */
+button:focus {
+    outline: none;
+}
+
+button:focus-visible {
+    outline: 2px solid #7c3aed;
+    outline-offset: 2px;
+}
+
+input:focus {
+    outline: none;
+}
+
+.category-btn.active,
+.lib-filter.active {
+    background-color: #7c3aed;
+    /* Active accent color */
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.lib-filter {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Improve border visibility on dark containers */
+.border-dark-600 {
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.border-dark-700 {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Ensure background colors are deep and rich */
+.bg-dark-800 {
+    background-color: #12121a;
+}
+
+/* Add subtle shadow to library items */
+.library-item {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}

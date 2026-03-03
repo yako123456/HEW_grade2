@@ -1,0 +1,150 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}mypage{% endblock %}
+{# headに追加要素あれば #}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/music_list_design.css') }}">
+{% endblock %}
+{# 中身 #}
+{% block content %}
+<div class="user-background" {% if profile.background_path
+    %}style="background-image: url('{{ url_for('static', filename=profile.background_path|replace('\\', '/')) }}'); background-size: cover; background-position: center;"
+    {% endif %}></div>
+<div class="user-detail-wrapper">
+    <div class="user-follow-wrapper">
+        <a href="{{ url_for('user.followee') }}"><div class="user-follow">{{ following_list|length }}フォロー</div></a>
+        <a href="{{ url_for('user.follower') }}"><div class="user-follow">{{ followers_list|length }}フォロワー</div></a>
+    </div>
+    <div class="user-icon" {% if profile.icon_path
+        %}style="background-image: url('{{ url_for('static', filename=profile.icon_path|replace('\\', '/')) }}'); background-size: cover; background-position: center;"
+        {% endif %}></div>
+    <div class="logout-wrapper">
+        <a href="{{ url_for('auth.logout') }}" class="logout">ログアウト</a>
+    </div>
+</div>
+<div class="user-name-wrapper">
+    <h2 class="user-name">{{ profile.username }}</h2>
+    <p class="user-id">@{{ profile.user_id }}</p>
+</div>
+<div class="profile-edit-section">
+    <details>
+        <summary>プロフィールを編集する</summary>
+        <form method="POST" enctype="multipart/form-data" class="edit-form">
+            <div class="form-group">
+                <label for="username">ユーザー名:</label>
+                <input type="text" name="username" id="username" value="{{ profile.username }}">
+            </div>
+            <div class="form-group">
+                <label for="icon">アイコン画像:</label>
+                <input type="file" name="icon" id="icon" accept=".png, .jpg, .jpeg, .gif">
+            </div>
+            <div class="form-group">
+                <label for="background">背景画像:</label>
+                <input type="file" name="background" id="background" accept=".png, .jpg, .jpeg, .gif">
+            </div>
+            <button type="submit" class="save-btn">保存する</button>
+        </form>
+    </details>
+</div>
+<div class="music-list-container" style="padding-top: 0;">
+    <div class="mypage-tabs">
+        <div class="mypage-tab active" onclick="switchTab('posted')">投稿した曲</div>
+        <div class="mypage-tab" onclick="switchTab('liked')">いいねした曲</div>
+        <div class="mypage-tab" onclick="switchTab('purchased')">購入した曲</div>
+    </div>
+    <div id="section-posted" class="track-section active">
+        <div class="music-grid">
+            {% for track in my_tracks or [] %}
+            <div class="music-card">
+                <div class="album-artwork-placeholder">
+                    {% if track.thumbnail_path %}
+                    <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit" loading="lazy">
+                    {% else %}
+                    <i class="fa-solid fa-music"></i>
+                    {% endif %}
+                </div>
+                <div class="card-overlay">
+                    <div class="card-info">
+                        <div class="song-title">{{ track.title }}</div>
+                        <div class="artist-name">{{ track.creator_name or 'Unknown' }}</div>
+                    </div>
+                    <div class="card-purchase card-purchase-actions">
+                        <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}" class="link-icon" title="詳細へ">
+                            <i class="fa-solid fa-arrow-up-right-from-square" style="color: inherit"></i>
+                        </a>
+                        <button type="button" class="btn-delete-track link-icon" title="削除" data-track-id="{{ track.track_id }}" data-track-title="{{ track.title }}">
+                            <i class="fa-solid fa-trash-can" style="color: inherit"></i>
+                        </button>
+                        <span class="price">¥ {{ "{:,.0f}".format(track.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: #aaa; grid-column: 1 / -1; text-align: center; padding: 40px;">投稿した楽曲はありません。</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div id="section-liked" class="track-section">
+        <div class="music-grid">
+            {% for track in liked_tracks or [] %}
+            <div class="music-card">
+                <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}">
+                    <div class="album-artwork-placeholder">
+                        {% if track.thumbnail_path %}
+                        <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit" loading="lazy">
+                        {% else %}
+                        <i class="fa-solid fa-music"></i>
+                        {% endif %}
+                    </div>
+                </a>
+                <div class="card-overlay">
+                    <div class="card-info">
+                        <div class="song-title">{{ track.title }}</div>
+                        <div class="artist-name">{{ track.creator_name or 'Unknown' }}</div>
+                    </div>
+                    <div class="card-purchase">
+                        <i class="fa-solid fa-heart product-detail-icon i-wrapper-hover detail-i-hover active like-btn"
+                            style="color: #ff0088;" data-track-id="{{ track.track_id }}"></i>
+                        <span class="price">¥ {{ "{:,.0f}".format(track.price) }}</span>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: #aaa; grid-column: 1 / -1; text-align: center; padding: 40px;">いいねした楽曲はありません。</p>
+            {% endfor %}
+        </div>
+    </div>
+    <div id="section-purchased" class="track-section">
+        <div class="music-grid">
+            {% for item in purchased_tracks or [] %}
+            <div class="music-card">
+                <div class="album-artwork-placeholder">
+                    <a href="{{ url_for('product.product_detail', track_id=item.track_id) }}" style="display:block;width:100%;height:100%;">
+                        {% if item.thumbnail_path %}
+                        <img src="{{ url_for('api.get_jacket', filename=item.thumbnail_path) }}" alt="{{ item.title }} thumbnail" class="thumb-fit" loading="lazy">
+                        {% else %}
+                        <i class="fa-solid fa-music"></i>
+                        {% endif %}
+                    </a>
+                </div>
+                <div class="card-overlay">
+                    <div class="card-info">
+                        <div class="song-title">{{ item.title }}</div>
+                        <div class="artist-name">{{ item.creator_name or 'Unknown' }}</div>
+                    </div>
+                    <div class="card-purchase card-purchase-actions">
+                        <a href="{{ url_for('product.product_detail', track_id=item.track_id) }}" class="purchase-action-btn" title="詳細">
+                            <i class="fa-solid fa-play"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <p style="color: #aaa; grid-column: 1 / -1; text-align: center; padding: 40px;">購入した楽曲はありません。</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static',filename='js/mypage.js') }}"></script>
+{% endblock %}

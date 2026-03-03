@@ -1,0 +1,121 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}Home{% endblock %}
+{# head #}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/swiper.css') }}">
+{% endblock %}
+{% block content %}
+<div class="music-swiper" style="margin-top: 40px;">
+    <div class="swiper">
+        <div class="swiper-wrapper">
+            {% for track in random_tracks_swiper %}
+            <div class="swiper-slide music-slide">
+                <div class="slide-default-content">
+                    {% if track.thumbnail_path %}
+                    <img src="{{ url_for('api.get_jacket', filename=track.thumbnail_path) }}" alt="{{ track.title }} thumbnail" class="thumb-fit">
+                    {% else %}
+                    <i class="fa-solid fa-music"></i>
+                    {% endif %}
+                </div>
+                <div class="slide-hover-overlay">
+                    <div class="music-list-character slide-info-top">
+                        <p class="music">{{ track.title }}</p>
+                        <a href="{{ url_for('product.product_detail', track_id=track.track_id) }}" class="link-icon">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </a>
+                        <div class="fukidashi">商品ページへ行く</div>
+                    </div>
+                    <div class="music-list-character-small slide-info-bottom">
+                        <p class="name">{{ track.creator_name }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="swiper-button-prev"></div>
+        <div class="swiper-button-next"></div>
+    </div>
+    <div class="swiper-pagination"></div>
+</div>
+<div class="top-list-wrapper">
+    <div class="music-list-recommendation-wrapper">
+        <h2>おすすめ</h2>
+        <a href="{{ url_for('player.music_list') }}">
+            <div class="music-list-recommendation-viewmore">
+                <p>ViewMore</p>
+                <p>⇀</p>
+            </div>
+        </a>
+    </div>
+    <div class="music-list">
+        {% for random_track in random_tracks %}
+        <a href="{{ url_for('product.product_detail', track_id=random_track.track_id) }}">
+        <div class="music-list-content icon-hover">
+            <div class="music-list-thumbnail">
+                {% if random_track.thumbnail_path %}
+                <img src="{{ url_for('api.get_jacket', filename=random_track.thumbnail_path) }}" alt="{{ random_track.title }} thumbnail" class="thumb-fit" loading="lazy">
+                {% else %}
+                <i class="fa-solid fa-music icon-toggle"></i>
+                {% endif %}
+            </div>
+            <div class="music-list-character-wrapper">
+                <div class="music-list-character">
+                    <p class="music">{{ random_track.title }}</p>
+                </div>
+                <div class="music-list-character-small">
+                    <p class="name">{{ random_track.creator_name }}</p>
+                    <p class="price">¥ {{ "{:,.0f}".format(random_track.price) }}</p>
+                </div>
+            </div>
+        </div>
+        </a>
+        {% endfor %}
+    </div>
+</div>
+{% if recommended_users %}
+<div class="top-list-wrapper">
+    <div class="music-list-recommendation-wrapper">
+        <h2>おすすめユーザー</h2>
+    </div>
+    <div class="user-list">
+        {% for user in recommended_users %}
+        <div class="user-list-content">
+            <div class="user-icon-wrapper">
+                <i class="fa-solid fa-circle-user"></i>
+                <p>{{ user.username }}</p>
+            </div>
+            <div class="user-follow-wrapper follow-btn" data-user-id="{{ user.user_id }}">
+                <p>フォロー</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+<div class="hidden-play-content-wrapper play-hidden">
+    <div class="play-content-left play-width">
+        <div class="play-thumbnail">
+            <i class="fa-solid fa-music icon-toggle"></i>
+        </div>
+        <div class="play-character">
+            <p class="play-music">曲名</p>
+            <p class="play-name">作曲者名</p>
+        </div>
+    </div>
+    <div class="play-content-center play-width">
+        <i class="fa-solid fa-backward-step step-icon"></i>
+        <i class="fa-solid fa-pause pause-icon"></i>
+        <i class="fa-solid fa-forward-step step-icon"></i>
+    </div>
+    <div class="play-content-right play-width">
+        <i class="fa-solid fa-repeat"></i>
+        <i class="fa-solid fa-shuffle"></i>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/swiper.js') }}"></script>
+<script src="{{ url_for('static', filename='js/home.js') }}"></script>
+{% endblock %}

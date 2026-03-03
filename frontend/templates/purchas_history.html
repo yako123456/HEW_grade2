@@ -1,0 +1,46 @@
+{% extends 'components/base.html' %}
+{% block title %}購入履歴{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/music_list_design.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/purchas_history.css') }}">
+{% endblock %}
+{% block content %}
+<div class="music-list-container">
+    <div class="music-list-header">
+        <h2 class="music-list-title">購入履歴</h2>
+    </div>
+    {% if purchase_history %}
+    <div class="music-grid">
+        {% for item in purchase_history %}
+        <div class="music-card">
+            <a href="{{ url_for('product.product_detail', track_id=item.track_id) }}">
+                <div class="album-artwork-placeholder">
+                    {% if item.thumbnail_path %}
+                    <img src="{{ url_for('api.get_jacket', filename=item.thumbnail_path) }}" alt="{{ item.title }} thumbnail" class="thumb-fit" loading="lazy">
+                    {% else %}
+                    <i class="fa-solid fa-music"></i>
+                    {% endif %}
+                </div>
+            </a>
+            <div class="card-overlay">
+                <div class="card-info">
+                    <div class="song-title">{{ item.title }}</div>
+                    <div class="artist-name">{{ item.username }}</div>
+                    <div class="purchase-meta">
+                        <span class="purchase-date">{{ item.purchased_at }}</span>
+                        <span class="purchase-price">¥ {{ "{:,.0f}".format(item.price_at_buy) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="purchase-history-empty">
+        <p>まだ購入履歴はありません。</p>
+        <a href="{{ url_for('home.home') }}">トップページへ戻る</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

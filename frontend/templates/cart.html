@@ -1,0 +1,91 @@
+{% extends 'components/base.html' %}
+{# title #}
+{% block title %}order_completed{%
+endblock %} {# headに追加要素あれば #} {% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/cart_ryo.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+{% endblock %} {% block content %}
+<section class="cart-page">
+  <div class="cart-page-header">
+    <div>
+      <p class="cart-page-label">Shopping Cart</p>
+    </div>
+    <div class="cart-header-badge">
+      <span class="cart-header-badge-label">現在のカート</span>
+      <div class="cart-badge{% if cart_items|length > 0 %} has-items{% endif %}" id="cart-badge">
+        <span id="cart-count">{{ cart_items|length }}</span>
+        <div class="cart-badge-indicator" id="cart-indicator"></div>
+      </div>
+    </div>
+  </div>
+  <div id="main-content" class="cart-page-main">
+    <div class="container">
+      {% if cart_items|length > 0 %}
+      <div class="cart-grid">
+        <div>
+          <div id="cart-items" class="cart-items">
+            {% for item in cart_items %}
+            <div class="cart-item">
+              <div class="cart-item-content">
+                <div class="cart-item-info">
+                  <h3 class="cart-item-title">{{ item.title }}</h3>
+                  <p class="cart-item-artist">{{ item.creator_name }}</p>
+                  <p class="cart-item-price">
+                    ¥ {{ "{:,.0f}".format(item.price) }}
+                  </p>
+                </div>
+                <div class="cart-item-actions">
+                  <a href="{{ url_for('cart.remove_from_cart', track_id=item.track_id) }}" class="remove-btn">削除</a>
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div>
+          <div id="cart-summary" class="cart-summary">
+            <h2 class="cart-summary-title">注文内容</h2>
+            <div class="cart-summary-details">
+              <div class="cart-summary-divider"></div>
+              <div class="cart-summary-row cart-summary-total">
+                <span class="cart-summary-total-label">合計</span>
+                <span class="cart-summary-total-value">¥{{ "{:,.0f}".format(total) }}</span>
+              </div>
+            </div>
+            <form method="POST" action="{{ url_for('cart.checkout') }}">
+              <button class="checkout-btn" type="submit">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+                  <path d="M3 6h18"></path>
+                  <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                購入手続きへ進む
+              </button>
+            </form>
+            <p class="continue-shopping">
+              <a href="{{ url_for('home.home') }}">ミュージックを引き続きチェック</a>
+            </p>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="empty-cart">
+        <div class="empty-cart-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+          </svg>
+        </div>
+        <h2 class="empty-cart-title">カートに商品がありません</h2>
+        <p class="empty-cart-description">
+          気になる楽曲を見つけたら「カートに追加」してみましょう。
+        </p>
+        <a href="{{ url_for('home.home') }}" class="empty-cart-btn">買い物を続ける</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
